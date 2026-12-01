@@ -36,18 +36,18 @@ go test . -run '^$' -fuzz '^FuzzConsumeConnectReply$' -fuzztime 1m
 
 ## Mutation testing
 
-[gremlins](https://github.com/go-gremlins/gremlins) v0.6.0 changes one comparison, bound or arithmetic operator at a time and runs the package's tests; a mutant no test notices is a line the tests execute without checking. The `Mutation` workflow (`.github/workflows/mutation.yml`) mutates the lines a pull request changes, and the whole package once a week. Tor is not installed in that job, so each mutant runs only the deterministic tests.
+[gomagi](https://github.com/nao1215/gomagi) changes one comparison, bound, arithmetic operator or loop control at a time and runs the tests that cover it; a mutant no test notices is a line the tests execute without checking. The `Mutation` workflow (`.github/workflows/mutation.yml`) mutates every package on each pull request and once a week. Tor is not installed in that job, so each mutant runs only the deterministic tests.
 
 ```sh
-gremlins unleash --workers 4 --timeout-coefficient 30 .
-git config diff.context 0; git config diff.interHunkContext 0   # one hunk per edit, so --diff sees every changed line
-gremlins unleash --diff origin/main --workers 4 .
+gomagi run ./...
+gomagi run --diff origin/main ./...   # only the lines changed since origin/main
 ```
 
-Measured on 2026-11-19, the first full run, with `tor` left out of `PATH` as in CI, `--workers 4 --timeout-coefficient 30` and a 4 GiB memory cap per process. A timed-out mutant is one whose tests no longer finish, counted apart from both:
+Measured on 2026-12-01 with gomagi v0.1.0 and `tor` left out of `PATH` as in CI (4 minutes 36 seconds with `--workers 4` on a 32-CPU machine). A timed-out mutant is one whose tests no longer finish, counted apart from both:
 
-| Package | Killed | Lived | Not covered | Timed out | Efficacy |
+| Package | Killed | Lived | Not covered | Timed out | Mutation score |
 |---|---|---|---|---|---|
-| `.` (the package) | 294 | 97 | 366 | 3 | 75.19% |
+| `.` (the package) | 326 | 129 | 109 | 5 | 71.65% |
+| `examples/...` (no tests) | 0 | 0 | 225 | 0 | - |
 
-Most of the not-covered mutants are in the `examples/` programs, which have no tests, and in the code that only the Tor integration tests reach (`daemon.go`, `security.go`, `circuit.go`). The survivors are spread over `control.go` (23), `client.go` (23) and `relay.go` (19): mostly timeouts and retry delays whose exact value no test observes, which is where a test is worth adding next. A pull request should not lower the efficacy below this table.
+Most not-covered mutants of the package are in the code that only the Tor integration tests reach (`daemon.go` 24, `security.go` 17, `relay.go` 16, `client.go` 14, `circuit.go` 13). The survivors are spread over `control.go` (33), `client.go` (27) and `relay.go` (26), which is where a test is worth adding next. gomagi tries more kinds of mutants than gremlins v0.6.0, whose first full run on 2026-11-19 measured 75.19%, so the two scores are not comparable. A pull request should not lower the score below this table.
