@@ -104,15 +104,6 @@ This project follows these standards:
 5. **Defensive copying** - Return copies of slices/maps from getters to maintain immutability
 6. **Thread-safety** - Use mutexes where needed (see `ControlClient` example)
 
-### Architecture Guidelines
-
-Please refer to [CLAUDE.md](CLAUDE.md) for detailed architecture information:
-
-- Configuration pattern (immutable with functional options)
-- Error handling conventions (`TornagoError` with `ErrorKind`)
-- Testing infrastructure (`TestServer` usage)
-- Core component interactions
-
 ### Writing Tests
 
 Tests are important. Please follow these guidelines:
@@ -164,25 +155,9 @@ make integration-test
 go tool cover -html=coverage.out
 ```
 
-## Using AI Assistants (LLMs)
+## AI assistants
 
-We actively encourage the use of AI coding assistants to improve productivity and code quality. Tools like Claude Code, GitHub Copilot, and Cursor are welcome for:
-
-- Writing boilerplate code
-- Generating comprehensive test cases
-- Improving documentation
-- Refactoring existing code
-- Finding potential bugs
-- Suggesting performance optimizations
-- Translating documentation
-
-### Guidelines for AI-Assisted Development
-
-1. **Review all generated code**: Always review and understand AI-generated code before committing
-2. **Maintain consistency**: Ensure AI-generated code follows our coding standards in [CLAUDE.md](CLAUDE.md)
-3. **Test thoroughly**: AI-generated code must pass all tests and linting
-4. **Security awareness**: Be especially careful with security-sensitive code (authentication, control commands)
-5. **Use project configuration**: We provide `CLAUDE.md` to help AI assistants understand our project standards
+You may use an LLM to write a contribution. Do not add a `Co-authored-by:` trailer or a "Generated with" line for an AI tool. A pull request that has one is closed, because it shows this file was not read.
 
 ## Creating Pull Requests
 
@@ -229,7 +204,7 @@ GitHub Actions automatically checks the following items:
 
 - **Cross-platform testing**: Test execution on Linux (primary support)
 - **Linter check**: Static analysis with golangci-lint (40+ linters enabled)
-- **Test coverage**: Maintain 80% or higher coverage (excludes `cmd/` and `examples/`)
+- **Test coverage**: Maintain 80% or higher coverage (excludes `examples/`)
 - **Build verification**: Successful builds
 
 Merging is not possible unless all checks pass.
